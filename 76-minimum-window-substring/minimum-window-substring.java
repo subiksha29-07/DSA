@@ -1,55 +1,63 @@
+
 class Solution {
     public String minWindow(String s, String t) {
 
-        int[] freq = new int[128];
-
-        // Count characters required from t
-        for (char c : t.toCharArray()) {
-            freq[c]++;
+        if (s.length() < t.length()) {
+            return "";
         }
 
-        int left = 0;
-        int count = t.length();
+        HashMap<Character, Integer> need = new HashMap<>();
 
-        int minLen = Integer.MAX_VALUE;
+        for (char ch : t.toCharArray()) {
+            need.put(ch, need.getOrDefault(ch, 0) + 1);
+        }
+
+        HashMap<Character, Integer> window = new HashMap<>();
+
+        int left = 0;
+        int required = need.size();
+        int formed = 0;
+
+        int minLength = Integer.MAX_VALUE;
         int start = 0;
 
         for (int right = 0; right < s.length(); right++) {
 
-            char c = s.charAt(right);
+            char ch = s.charAt(right);
 
-            // If this character is needed
-            if (freq[c] > 0) {
-                count--;
+            window.put(ch, window.getOrDefault(ch, 0) + 1);
+
+            if (need.containsKey(ch) &&
+                window.get(ch).intValue() == need.get(ch).intValue()) {
+                formed++;
             }
 
-            freq[c]--;
+            while (formed == required) {
 
-            // Window contains all characters of t
-            while (count == 0) {
+                int len = right - left + 1;
 
-                // Check whether current window is smaller
-                if (right - left + 1 < minLen) {
-                    minLen = right - left + 1;
+                if (len < minLength) {
+                    minLength = len;
                     start = left;
                 }
 
-                // Remove left character
-                char leftChar = s.charAt(left);
-                freq[leftChar]++;
+                char remove = s.charAt(left);
 
-                if (freq[leftChar] > 0) {
-                    count++;
+                window.put(remove, window.get(remove) - 1);
+
+                if (need.containsKey(remove) &&
+                    window.get(remove) < need.get(remove)) {
+                    formed--;
                 }
 
                 left++;
             }
         }
 
-        if (minLen == Integer.MAX_VALUE) {
+        if (minLength == Integer.MAX_VALUE) {
             return "";
         }
 
-        return s.substring(start, start + minLen);
+        return s.substring(start, start + minLength);
     }
 }
