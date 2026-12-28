@@ -1,23 +1,21 @@
-import java.math.BigInteger;
-
 class Solution {
     public int[] plusOne(int[] digits) {
-        int n = digits.length, i = 0;
-        BigInteger r = BigInteger.ZERO;
+        int n = digits.length;
         
-        while (n-- > 0) {
-            r = r.multiply(BigInteger.TEN).add(BigInteger.valueOf(digits[i]));
-            i++;
+        // Traverse from right to left
+        for (int i = n - 1; i >= 0; i--) {
+            // If digit is less than 9, just increment and return
+            if (digits[i] < 9) {
+                digits[i]++;
+                return digits;
+            }
+            // If digit is 9, it becomes 0 and carry moves left
+            digits[i] = 0;
         }
         
-        r = r.add(BigInteger.ONE);
-        String s = r.toString();
-        int[] arr = new int[s.length()];
-        
-        for (int j = 0; j < s.length(); j++) {
-            arr[j] = s.charAt(j) - '0';
-        }
-        
-        return arr;
+        // If all digits were 9 (e.g., 999 -> 1000)
+        int[] result = new int[n + 1];
+        result[0] = 1;
+        return result;
     }
 }
